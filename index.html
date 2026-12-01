@@ -228,6 +228,7 @@
   const headEx = ['孫とバラ園へ、満開の笑顔','初めての一人旅、金沢へ','夏まつりで盆踊り復活'];
   const bodyEx = ['5月、孫と近所のバラ園へ。満開のバラの前で「きれいだね」と笑ってくれました。','思い切って新幹線で金沢へ。一人でもちゃんと楽しめました。','町内の夏まつりで、久しぶりに盆踊りの輪に入りました。'];
   const bodyMax = [70,45,45];
+  const headMax = [20,15,15];
   for (let i=0;i<3;i++){
     const c = document.createElement('div');
     c.className = 'card';
@@ -237,6 +238,7 @@
         <div class="grow">
           <label class="t" for="cap${i}" id="capL${i}">思い出${i+1}のひと言</label>
           <input type="text" id="cap${i}" placeholder="例:${examples[i]}" autocomplete="off">
+          <p class="cnt newsOnly" id="hcnt${i}"></p>
         </div>
       </div>
       <div class="newsOnly bodybox">
@@ -264,7 +266,13 @@
       fileIn.value=''; schedule();
       if (state.photos[i]) openEditor(i);
     });
-    c.querySelector('#cap'+i).addEventListener('input', schedule);
+    const capIn = c.querySelector('#cap'+i), hcnt = c.querySelector('#hcnt'+i);
+    capIn.addEventListener('input', ()=>{
+      const n = Array.from(capIn.value.trim()).length;
+      hcnt.textContent = n ? `いま${n}文字` + (n>headMax[i] ? '(長いので、文字が小さくなります)' : '') : '';
+      hcnt.classList.toggle('over', n>headMax[i]);
+      schedule();
+    });
     const ta = c.querySelector('#body'+i), cnt = c.querySelector('#cnt'+i);
     const count = ()=>{
       const n = Array.from(ta.value.replace(/\s/g,'')).length;
@@ -315,7 +323,7 @@
     const news = layoutVal()==='C';
     document.body.classList.toggle('news', news);
     for (let i=0;i<3;i++){
-      document.getElementById('capL'+i).textContent = news ? `ニュース${i+1}の見出し` : `思い出${i+1}のひと言`;
+      document.getElementById('capL'+i).textContent = news ? `ニュース${i+1}の見出し(${headMax[i]}文字くらいまで)` : `思い出${i+1}のひと言`;
       document.getElementById('cap'+i).placeholder = '例:' + (news ? headEx[i] : examples[i]);
     }
     document.getElementById('hint1').textContent = news
@@ -629,9 +637,11 @@
     // 2つ目・3つ目
     const colW=476, x3=R-colW;
     ctx.fillStyle='rgba(31,26,23,0.5)'; ctx.fillRect(W/2-1,776,2,418);
+    // 左右の見出しは同じ大きさにそろえる
+    const hs = Math.min(...geo.cols.map(c=>headSize(caps[c.i], c.head[2], 40, 28, c.i+1)));
     geo.cols.forEach(c=>{
       newsPhoto(c.i, ...c.photo);
-      newsHead(c.head[0], c.head[1], c.head[2], caps[c.i], 40, 28, c.i+1);
+      newsHead(c.head[0], c.head[1], c.head[2], caps[c.i], 40, 28, c.i+1, hs);
       newsBody(bodies[c.i], ...c.body, 30, 20);
     });
 
@@ -640,7 +650,7 @@
     newsKanji(L, 1234, 380, 176, kanjiChar());
     const gx = L+410;
     if (state.sticker){
-      newsBody(val('footer'), gx, 1234, 400, 176, 40, 26, true);
+      newsBody(val('footer'), gx, 1234, 380, 176, 40, 26, true);
       drawSticker(R-95, 1322, 150, -4, state.sticker);
     } else {
       newsBody(val('footer'), gx, 1234, R-gx, 176, 44, 26, true);
@@ -679,10 +689,15 @@
     ctx.strokeStyle=RED; ctx.lineWidth=4; ctx.lineJoin='round'; ctx.strokeText(b, x0+wa, cy);
   }
 
-  function newsHead(x, cy, w, text, max, min, n){
+  function headSize(text, w, max, min, n){
     const show = text || `ニュース${n}の見出し`;
     let size=max;
-    for(; size>min; size-=2){ ctx.font=`700 ${size}px ${NEWS_FONT}`; if (ctx.measureText(show).width<=w-28) break; }
+    for(; size>min; size-=2){ ctx.font=`700 ${size}px ${NEWS_FONT}`; if (ctx.measureText(show).width<=w-size*0.22-14) break; }
+    return size;
+  }
+  function newsHead(x, cy, w, text, max, min, n, fixed){
+    const show = text || `ニュース${n}の見出し`;
+    const size = fixed || headSize(text, w, max, min, n);
     ctx.font=`700 ${size}px ${NEWS_FONT}`;
     ctx.fillStyle=RED; ctx.fillRect(x, cy-size*0.52, Math.max(8,size*0.22), size*1.04);
     ctx.fillStyle = text ? INK : '#B5AC9C';
@@ -730,6 +745,16 @@
         if (ctx.measureText(text).width<=w){ ctx.fillStyle=INK; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(text, x+w/2, y+h/2); return; }
       }
     }
+    if (center && !text.includes('\n')){
+      const two = splitNatural(text, w, h, max, min);
+      if (two){
+        ctx.fillStyle=INK; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.font=`700 ${two.size}px ${NEWS_FONT}`;
+        const lh2=two.size*1.4, top=y+h/2-lh2;
+        ctx.fillText(two.a, x+w/2, top+lh2/2); ctx.fillText(two.b, x+w/2, top+lh2*1.5);
+        return;
+      }
+    }
     let size=max, lines, lh;
     for(; size>=min; size-=2){
       ctx.font=`${center?700:400} ${size}px ${NEWS_FONT}`;
@@ -752,6 +777,31 @@
     const tx = center ? x+w/2 : x;
     const top = center ? y+(h-lines.length*lh)/2 : y;
     lines.forEach((ln,k)=>ctx.fillText(ln, tx, top+lh*k+lh/2));
+  }
+
+  // あいさつ文を、言葉の切れ目で2行に分ける
+  const BREAK_AFTER = '、。!?!? 　もはをへがにでと';
+  const BREAK_BEFORE = ['よろしく','どうぞ','本年','今年','皆様','皆さま','みなさま','ご健康','ご多幸','お元気','健やか','益々','ますます'];
+  function splitNatural(text, w, h, max, min){
+    const ch = Array.from(text), n = ch.length;
+    if (n < 4) return null;
+    const cands = [];
+    for (let k=2; k<=n-2; k++){
+      const rest = ch.slice(k).join('');
+      const good = BREAK_BEFORE.some(wd=>rest.startsWith(wd)) ? 2 : (BREAK_AFTER.includes(ch[k-1]) ? 1 : 0);
+      if (good) cands.push({k, good});
+    }
+    if (!cands.length) return null;
+    cands.sort((p,q)=> (q.good-p.good) || (Math.abs(p.k-n/2)-Math.abs(q.k-n/2)));
+    for (let size=max; size>=min; size-=2){
+      if (size*1.4*2 > h) continue;
+      ctx.font=`700 ${size}px ${NEWS_FONT}`;
+      for (const c of cands){
+        const a=ch.slice(0,c.k).join('').trim(), b=ch.slice(c.k).join('').trim();
+        if (ctx.measureText(a).width<=w && ctx.measureText(b).width<=w) return {a, b, size};
+      }
+    }
+    return null;
   }
 
   function newsKanji(x, y, w, h, kj){
