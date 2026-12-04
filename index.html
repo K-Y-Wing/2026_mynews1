@@ -16,6 +16,12 @@
   .note{background:#fff;border:2px solid #C9A227;border-radius:12px;padding:10px 14px;font-size:16px;margin:10px 0}
   .warn{background:#FFF1E6;border:2px solid #D85A30;border-radius:12px;padding:12px 14px;font-size:17px;margin:10px 0}
   .warn a{display:block;margin-top:8px;background:#D85A30;color:#fff;text-align:center;padding:12px;border-radius:10px;text-decoration:none;font-weight:700}
+  #lineWarn{background:#FFF4B8;border:4px solid #D7000F;border-radius:14px;padding:14px;font-size:18px;margin:12px 0 16px;text-align:center;font-weight:700;color:#3D2B1F}
+  #lineWarn .lw-t{display:block;font-size:22px;color:#D7000F;margin-bottom:6px}
+  #lineWarn a{display:block;margin:12px 0 4px;background:#D7000F;color:#fff;font-size:23px;padding:18px 10px;border-radius:14px;text-decoration:none;font-weight:700;box-shadow:0 5px 0 #8E0008;animation:lwPulse 1.6s ease-in-out infinite}
+  #lineWarn a:active{transform:translateY(4px);box-shadow:0 1px 0 #8E0008}
+  #lineWarn small{display:block;font-size:15px;font-weight:400;margin-top:8px;color:#5a4636}
+  @keyframes lwPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
   .steps{display:flex;gap:6px;margin:14px 0 8px}
   .steps span{flex:1;text-align:center;padding:6px 0;border-radius:8px;background:#E8DCC4;font-size:15px;color:#6b5844}
   .steps span.on{background:#8A2B1D;color:#fff;font-weight:700}
@@ -75,9 +81,11 @@
 <header><h1>わたしの2026年 思い出スクラップブック</h1></header>
 <main>
 
-  <div id="lineWarn" class="warn" hidden>
-    いまLINEの中で開いています。このままだと写真の保存がうまくいかないことがあります。
-    <a id="openOuter" href="#">SafariやChromeで開きなおす</a>
+  <div id="lineWarn" hidden>
+    <span class="lw-t">▼ はじめに、この赤いボタンを押してください</span>
+    いまはLINEの中で開いています。このままだと、写真の保存がうまくいかないことがあります。
+    <a id="openOuter" href="#">👆 SafariやChromeで<br>開きなおす</a>
+    <small>iPhoneはSafari、AndroidはChromeで開きなおします</small>
   </div>
 
   <div class="note">写真はこのスマホの中だけで使います。どこにも送られません。<br>ページを閉じると、作ったものは消えます。</div>
@@ -91,10 +99,9 @@
     <h2>写真とひと言を3つ</h2>
     <div class="card">
       <label class="t">はじめに、ならべ方をえらぶ</label>
-      <div class="choices">
-        <label><input type="radio" name="layout" value="A" checked><span>A 写真が大きい<br><small>(横長の写真枠)</small></span></label>
-        <label><input type="radio" name="layout" value="B"><span>B 漢字が主役<br><small>(縦長の写真枠)</small></span></label>
-        <label><input type="radio" name="layout" value="C"><span>C 新聞風<br><small>(3大ニュース)</small></span></label>
+      <div class="choices" style="grid-template-columns:repeat(2,1fr)">
+        <label><input type="radio" name="layout" value="A" checked><span>スクラップブック風<br><small>(写真とひと言)</small></span></label>
+        <label><input type="radio" name="layout" value="C"><span>新聞風<br><small>(3大ニュース)</small></span></label>
       </div>
     </div>
     <div class="card newsOnly">
@@ -650,8 +657,8 @@
     newsKanji(L, 1234, 380, 176, kanjiChar());
     const gx = L+410;
     if (state.sticker){
-      newsBody(val('footer'), gx, 1234, 380, 176, 40, 26, true);
-      drawSticker(R-95, 1322, 150, -4, state.sticker);
+      newsBody(val('footer'), gx, 1234, 360, 176, 40, 26, true);
+      newsPicture(state.sticker, R-210, 1234, 210, 176);
     } else {
       newsBody(val('footer'), gx, 1234, R-gx, 176, 44, 26, true);
     }
@@ -802,6 +809,15 @@
       }
     }
     return null;
+  }
+
+  // AIの絵:シールにせず、枠の中に絵の全体をそのまま入れる
+  function newsPicture(img, x, y, w, h){
+    const sc = Math.min(w/img.width, h/img.height);
+    const dw = img.width*sc, dh = img.height*sc;
+    const dx = x+w-dw, dy = y+(h-dh)/2;
+    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.strokeStyle='rgba(31,26,23,0.35)'; ctx.lineWidth=2; ctx.strokeRect(dx+1, dy+1, dw-2, dh-2);
   }
 
   function newsKanji(x, y, w, h, kj){
