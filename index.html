@@ -92,7 +92,7 @@
   <div class="note">写真はこのスマホの中だけで使います。どこにも送られません。<br>ページを閉じると、作ったものは消えます。</div>
 
   <div class="steps" id="steps">
-    <span class="on">1 写真</span><span>2 漢字</span><span>3 飾り</span><span>4 完成</span>
+    <span class="on">1 写真</span><span>2 抱負</span><span>3 飾り</span><span>4 完成</span>
   </div>
 
   <!-- ステップ1 -->
@@ -120,8 +120,8 @@
 
   <!-- ステップ2 -->
   <section data-step="2">
-    <h2>今年の漢字</h2>
-    <p class="hint">AIと相談して決めた、わたしの1年を表す漢字を1文字入れましょう。</p>
+    <h2>2027年の抱負</h2>
+    <p class="hint">2027年はどんな年にしたいですか。自分で考えた抱負を、漢字1文字で入れましょう。</p>
     <div class="card">
       <input type="text" id="kanji" class="kanji-in" placeholder="笑" autocomplete="off">
       <p class="muted" style="text-align:center;margin:0">2文字以上入れたときは、最初の1文字を使います</p>
@@ -369,7 +369,7 @@
   async function render(){
     const id = ++renderId;
     const caps = [0,1,2].map(i=>val('cap'+i));
-    const allText = caps.join('') + [0,1,2].map(i=>val('body'+i)).join('') + val('title') + val('footer') + '今年の漢字写真123ニュース見出し記事年月日元旦号令和()…';
+    const allText = caps.join('') + [0,1,2].map(i=>val('body'+i)).join('') + val('title') + val('footer') + '今年の漢字2027抱負写真123ニュース見出し記事年月日元旦号令和()…';
     if (document.fonts && document.fonts.load){
       try{
         await Promise.race([
@@ -578,7 +578,7 @@
     ctx.strokeStyle='#B0281A'; ctx.lineWidth=8; ctx.strokeRect(-w/2+14,-h/2+14,w-28,h-28);
     ctx.lineWidth=2; ctx.strokeRect(-w/2+26,-h/2+26,w-52,h-52);
     ctx.fillStyle='#B0281A'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.font=`600 36px ${CAP_FONT}`; ctx.fillText('今年の漢字', 0, -h/2+68);
+    ctx.font=`600 36px ${CAP_FONT}`; ctx.fillText('2027年の抱負', 0, -h/2+68);
     ctx.font=`400 ${size}px ${KANJI_FONT}`;
     ctx.fillStyle = kj ? '#B0281A' : '#D9C9B0';
     ctx.fillText(kj || '?', 0, 30);
@@ -592,7 +592,7 @@
     ctx.lineWidth=1.5; ctx.strokeRect(-w/2+24,-h/2+24,w-48,h-48);
     ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillStyle='#F7E3A6'; ctx.font=`600 40px ${CAP_FONT}`;
-    ctx.fillText('今年の', -w/2+120, -24); ctx.fillText('漢字', -w/2+120, 28);
+    ctx.fillText('2027年', -w/2+120, -24); ctx.fillText('の抱負', -w/2+120, 28);
     ctx.font=`400 190px ${KANJI_FONT}`;
     ctx.fillStyle = kj ? '#FFF8EE' : 'rgba(255,248,238,0.4)';
     ctx.fillText(kj || '?', 70, 12);
@@ -653,7 +653,7 @@
       newsBody(bodies[c.i], ...c.body, 30, 20);
     });
 
-    // 下の段:今年の漢字とあいさつ
+    // 下の段:2027年の抱負とあいさつ
     ctx.fillStyle=INK; ctx.fillRect(L,1208,CW,6); ctx.fillRect(L,1218,CW,2);
     newsKanji(L, 1234, 380, 176, kanjiChar());
     const gx = L+410;
@@ -828,7 +828,7 @@
     const cy=y+h/2;
     ctx.fillStyle=RED; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.font=`700 34px ${NEWS_FONT}`;
-    ctx.fillText('今年の', x+92, cy-24); ctx.fillText('漢字', x+92, cy+24);
+    ctx.fillText('2027年', x+92, cy-24); ctx.fillText('の抱負', x+92, cy+24);
     ctx.font=`400 140px ${KANJI_FONT}`;
     ctx.fillStyle = kj ? RED : '#D9C9B0';
     ctx.fillText(kj||'?', x+265, cy+6);
@@ -873,7 +873,7 @@
   let lastBlob = null;
   function showFinal(){
     const miss = [0,1,2].filter(i=>!state.photos[i]).map(i=>'写真'+(i+1));
-    if (!kanjiChar()) miss.push('今年の漢字');
+    if (!kanjiChar()) miss.push('2027年の抱負');
     const m = document.getElementById('missing');
     if (miss.length){ m.textContent = 'まだ入っていないもの:'+miss.join('、')+'(このままでも保存できます)'; m.hidden=false; }
     else m.hidden=true;
